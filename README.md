@@ -31,7 +31,6 @@ Render's free tier puts the backend to sleep after 15 minutes of inactivity, tak
 - **Vite 8** for local development and production builds.
 - **Pinia 4** for authentication, order, and AI-chat state.
 - **Axios 1** for HTTP requests, timeouts, and bearer-token interceptors.
-- **Vitest 5**, **Vue Test Utils**, and **jsdom** are included as development dependencies. No test files or test script are currently present.
 
 ### Backend
 
@@ -63,19 +62,16 @@ The frontend sends requests to the backend using `VITE_API_BASE_URL`. The backen
 The AI assistant answers questions using production-order data returned by backend tools. The model does not receive direct database access and the current tools do not create, edit, or delete orders.
 
 ### Does this satisfy the brief’s AI feature?
-
 Yes. This project implements a conversational production assistant instead: it can retrieve matching orders and summarize production totals and overdue orders. It is a distinct AI feature, and it is limited to read-only data access.
 
 It does **not** calculate or persist a priority score, and the assistant cannot update orders. If a priority score is later required, it should be implemented as explicit business logic with documented inputs and tests rather than relying only on free-form model output.
 
 ## Authentication and data access
-
 Registration validates credentials and stores a bcrypt password hash. Login verifies the password and returns a signed JWT. The frontend stores the token in `localStorage`; the Axios request interceptor attaches it as a bearer token. If the API returns 401, the frontend clears the stored token and expires the session.
 
 Order and AI routes require authentication. In the current schema, production orders do not contain an owner or organization ID, and repository queries do not scope orders to the authenticated user. Therefore, all authenticated accounts currently share the same order dataset. This is a prototype assumption to revisit before using the application for multiple companies or tenants.
 
 ## Database
-
 The database is PostgreSQL. Neon provides the hosted PostgreSQL service, while Drizzle provides typed access from the backend.
 
 SQL migrations are stored in `backend/drizzle`. There is currently no seed script.
@@ -83,7 +79,6 @@ SQL migrations are stored in `backend/drizzle`. There is currently no seed scrip
 ## Run locally
 
 ### Requirements
-
 - Node.js **22.18 or later in the 22.x line**, or **24.12 or later**.
 - npm.
 - A PostgreSQL database, such as a Neon development database.
@@ -91,7 +86,6 @@ SQL migrations are stored in `backend/drizzle`. There is currently no seed scrip
 The project has separate frontend and backend packages; install dependencies in each directory.
 
 ### Backend setup
-
 In PowerShell:
 
 ```powershell
@@ -128,7 +122,6 @@ npm run dev
 The API listens on `http://localhost:4000` by default. Check `http://localhost:4000/api/health` for the health response.
 
 ### Frontend setup
-
 In another PowerShell terminal:
 
 ```powershell
@@ -150,18 +143,31 @@ npm run dev
 
 Open `http://localhost:5173`.
 
+## Testing strategy
+Automated tests use the existing Vitest toolchain in each package, so no additional test framework is needed. Run them from each package directory:
+
+```powershell
+cd backend
+npm test
+```
+
+Use `npm run test:watch` in either package while developing.
+
+### What is covered
+| Layer | File | What it proves |
+| --- | --- | --- |
+| Backend validation | `backend/tests/orders/orders.schema.test.ts` | Order creation rejects blank names, non-positive or fractional quantities, quantities above 1,000,000, malformed or non-existent due dates, and past due dates. Update requests must contain at least one known field. |
+| Backend business logic | `backend/tests/orders/orders.service.test.ts` | Creation passes validated data to the repository. Status changes follow the allowed transition table and return 409 otherwise. Missing orders return 404. Pagination metadata is computed correctly. |
 
 ## Assumptions and limitations
-
 - The application is a prototype for a single shared production-order dataset; account-level or tenant-level order isolation is not implemented.
 - Authentication is required for order and AI endpoints, but the project does not include role-based permissions.
 - The AI assistant is read-only and is not a priority-score engine.
 - AI provider configuration must be supplied by the deployer. Provider/model availability and usage costs depend on that configuration.
-- There is no seed-data command, automated test suite, or platform deployment configuration file in the current repository.
+- There is no seed-data command or platform deployment configuration file in the current repository.
 - The current date is generated at request time for the AI system prompt and overdue-order summary.
 
 ## Stakeholder value
-
 A shared production-order dashboard can reduce routine coordination work by giving manufacturing managers one place to review orders, update progress, and identify work that is due or overdue. The AI assistant makes existing order information easier to query in natural language and returns matching records alongside its summary. This supports SuDu AI’s goal of automating routine operations by reducing manual searching and status reporting; it is an assistive prototype and does not autonomously change production data.
 
 ## AI Usage Log
