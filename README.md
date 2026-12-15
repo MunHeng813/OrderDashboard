@@ -151,8 +151,6 @@ cd backend
 npm test
 ```
 
-Use `npm run test:watch` in either package while developing.
-
 ### What is covered
 | Layer | File | What it proves |
 | --- | --- | --- |
@@ -170,5 +168,17 @@ Use `npm run test:watch` in either package while developing.
 ## Stakeholder value
 A shared production-order dashboard can reduce routine coordination work by giving manufacturing managers one place to review orders, update progress, and identify work that is due or overdue. The AI assistant makes existing order information easier to query in natural language and returns matching records alongside its summary. This supports SuDu AI’s goal of automating routine operations by reducing manual searching and status reporting; it is an assistive prototype and does not autonomously change production data.
 
+## Summmary From Interviewee
+With the help with AI tools, I built a production-order dashboard with Vue, Pinia, and TypeScript on the frontend, and an Express and PostgreSQL API on the backend. It supports authenticated order creation, editing, deletion, pagination, and status transitions. 
+
 ## AI Usage Log
 DeepSeek, Gemini, ChatGPT
+
+## Reference
+Mainly on YouTube, some of the youtube creators share the source code for reference.
+
+PERN Stack (with deployment): https://www.youtube.com/watch?v=y7kvxIQQxtQ&t=16476s
+PERN Stack (with OpenAI chat) : https://www.youtube.com/watch?v=upo7BBbomoQ&t=6991s
+Backend Course (JWT): https://www.youtube.com/watch?v=g09PoiCob4Y&t=8616s
+
+and so on....
