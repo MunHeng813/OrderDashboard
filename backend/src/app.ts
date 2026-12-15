@@ -7,6 +7,7 @@ import { notFoundHandler } from './middleware/not-found.js';
 import { apiRateLimiter } from './middleware/rate-limit.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { ordersRouter } from './modules/orders/orders.routes.js';
+import { aiRouter } from './modules/ai/ai.routes.js';
 
 export const createApp = () => {
   const app = express();
@@ -21,6 +22,7 @@ export const createApp = () => {
 
   app.use('/api/auth', authRouter);
   app.use('/api/orders', apiRateLimiter, ordersRouter);
+  app.use('/api/ai', aiRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

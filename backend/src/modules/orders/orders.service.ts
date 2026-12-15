@@ -1,6 +1,14 @@
 import { AppError } from '../../utils/app-error.js';
-import { ordersRepository } from './orders.repository.js';
-import type { CreateOrderInput, ListOrdersQuery, OrderStatus } from './orders.schema.js';
+import { ordersRepository, type OrderSearchFilters } from './orders.repository.js';
+import {
+  formatLocalDate,
+  type CreateOrderInput,
+  type ListOrdersQuery,
+  type UpdateOrderInput,
+} from './orders.schema.js';
+import { canTransitionStatus } from './orders.transitions.js';
+
+const ORDER_NOT_FOUND_MESSAGE = 'Production order was not found.';
 
 export const ordersService = {
   list: async ({ page, limit }: ListOrdersQuery) => {
@@ -22,11 +30,37 @@ export const ordersService = {
 
   create: (input: CreateOrderInput) => ordersRepository.create(input),
 
-  updateStatus: async (id: string, status: OrderStatus) => {
-    const order = await ordersRepository.updateStatus(id, status);
-    if (!order) {
-      throw new AppError(404, 'Production order was not found.');
+  update: async (id: string, input: UpdateOrderInput) => {
+    const current = await ordersRepository.findById(id);
+    if (!current) {
+      throw new AppError(404, ORDER_NOT_FOUND_MESSAGE);
     }
-    return order;
+
+    if (input.status && !canTransitionStatus(current.status, input.status)) {
+      throw new AppError(409, 'This status change is not allowed for the current order status.');
+    }
+
+    const updated = await ordersRepository.update(id, input);
+    if (!updated) {
+      throw new AppError(404, ORDER_NOT_FOUND_MESSAGE);
+    }
+    return updated;
+  },
+
+  remove: async (id: string): Promise<void> => {
+    const deleted = await ordersRepository.remove(id);
+    if (!deleted) {
+      throw new AppError(404, ORDER_NOT_FOUND_MESSAGE);
+    }
+  },
+
+  search: (filters: OrderSearchFilters) => ordersRepository.search(filters),
+
+  summary: async () => {
+    const [byStatus, overdue] = await Promise.all([
+      ordersRepository.countByStatus(),
+      ordersRepository.countOverdue(formatLocalDate(new Date())),
+    ]);
+    return { byStatus, overdue };
   },
 };

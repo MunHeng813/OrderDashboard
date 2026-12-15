@@ -1,4 +1,9 @@
-import type { CreateOrderPayload, OrdersPage, OrderStatus, ProductionOrder } from '../types/order';
+import type {
+  CreateOrderPayload,
+  OrdersPage,
+  ProductionOrder,
+  UpdateOrderPayload,
+} from '../types/order';
 import { http } from './http';
 
 export const fetchOrdersRequest = async (page: number, limit: number): Promise<OrdersPage> =>
@@ -7,5 +12,12 @@ export const fetchOrdersRequest = async (page: number, limit: number): Promise<O
 export const createOrderRequest = async (payload: CreateOrderPayload): Promise<ProductionOrder> =>
   (await http.post<ProductionOrder>('/orders', payload)).data;
 
-export const updateOrderStatusRequest = async (id: string, status: OrderStatus): Promise<ProductionOrder> =>
-  (await http.patch<ProductionOrder>(`/orders/${id}`, { status })).data;
+export const updateOrderRequest = async (
+  id: string,
+  payload: UpdateOrderPayload,
+): Promise<ProductionOrder> =>
+  (await http.patch<ProductionOrder>(`/orders/${encodeURIComponent(id)}`, payload)).data;
+
+export const deleteOrderRequest = async (id: string): Promise<void> => {
+  await http.delete(`/orders/${encodeURIComponent(id)}`);
+};

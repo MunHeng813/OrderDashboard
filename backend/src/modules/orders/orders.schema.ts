@@ -4,10 +4,22 @@ export const ORDER_STATUSES = ['PENDING', 'IN_PROGRESS', 'COMPLETED'] as const;
 export const orderStatusSchema = z.enum(ORDER_STATUSES);
 export type OrderStatus = z.infer<typeof orderStatusSchema>;
 
-const formatLocalDate = (date: Date): string => {
+export const formatLocalDate = (date: Date): string => {
   const offsetMs = date.getTimezoneOffset() * 60_000;
   return new Date(date.getTime() - offsetMs).toISOString().slice(0, 10);
 };
+
+const productNameSchema = z
+  .string()
+  .trim()
+  .min(1, 'Product name is required.')
+  .max(150, 'Product name must be 150 characters or fewer.');
+
+const quantitySchema = z
+  .number()
+  .int('Quantity must be a whole number.')
+  .positive('Quantity must be greater than zero.')
+  .max(1_000_000, 'Quantity must be 1,000,000 or fewer.');
 
 const dueDateSchema = z
   .string()
@@ -19,22 +31,19 @@ const dueDateSchema = z
   .refine((value) => value >= formatLocalDate(new Date()), 'Due date cannot be in the past.');
 
 export const createOrderSchema = z.object({
-  productName: z
-    .string()
-    .trim()
-    .min(1, 'Product name is required.')
-    .max(150, 'Product name must be 150 characters or fewer.'),
-  quantity: z
-    .number()
-    .int('Quantity must be a whole number.')
-    .positive('Quantity must be greater than zero.')
-    .max(1_000_000, 'Quantity must be 1,000,000 or fewer.'),
+  productName: productNameSchema,
+  quantity: quantitySchema,
   dueDate: dueDateSchema,
 });
 
-export const updateOrderStatusSchema = z.object({
-  status: orderStatusSchema,
-});
+export const updateOrderSchema = z
+  .strictObject({
+    productName: productNameSchema.optional(),
+    quantity: quantitySchema.optional(),
+    dueDate: dueDateSchema.optional(),
+    status: orderStatusSchema.optional(),
+  })
+  .refine((value) => Object.keys(value).length > 0, 'Provide at least one field to update.');
 
 export const orderIdParamsSchema = z.object({
   id: z.string().uuid('Order ID must be a valid UUID.'),
@@ -46,5 +55,5 @@ export const listOrdersQuerySchema = z.object({
 });
 
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
-export type UpdateOrderStatusInput = z.infer<typeof updateOrderStatusSchema>;
+export type UpdateOrderInput = z.infer<typeof updateOrderSchema>;
 export type ListOrdersQuery = z.infer<typeof listOrdersQuerySchema>;

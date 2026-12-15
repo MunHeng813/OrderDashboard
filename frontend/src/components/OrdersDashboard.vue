@@ -1,12 +1,16 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useAuthStore } from '../stores/auth.store';
 import { useOrdersStore } from '../stores/orders.store';
+import type { OrderStatus, ProductionOrder, UpdateOrderPayload } from '../types/order';
+import AiAssistant from './AiAssistant.vue';
 import CreateOrderForm from './CreateOrderForm.vue';
+import OrderEditDialog from './OrderEditDialog.vue';
 import OrderTable from './OrderTable.vue';
 
 const authStore = useAuthStore();
 const ordersStore = useOrdersStore();
+const editingOrder = ref<ProductionOrder | null>(null);
 
 onMounted(() => {
   void ordersStore.fetchOrders(1);
@@ -14,6 +18,30 @@ onMounted(() => {
 
 const goToPage = (page: number): void => {
   void ordersStore.fetchOrders(page);
+};
+
+const changeStatus = (order: ProductionOrder, status: OrderStatus): void => {
+  void ordersStore.updateOrder(order.id, { status });
+};
+
+const openEdit = (order: ProductionOrder): void => {
+  editingOrder.value = order;
+};
+
+const closeEdit = (): void => {
+  editingOrder.value = null;
+};
+
+const saveEdit = async (changes: UpdateOrderPayload): Promise<void> => {
+  if (!editingOrder.value) return;
+  const saved = await ordersStore.updateOrder(editingOrder.value.id, changes);
+  if (saved) closeEdit();
+};
+
+const confirmDelete = (order: ProductionOrder): void => {
+  if (window.confirm(`Delete ${order.productName}? This action cannot be undone.`)) {
+    void ordersStore.deleteOrder(order.id);
+  }
 };
 </script>
 
@@ -35,7 +63,9 @@ const goToPage = (page: number): void => {
         <OrderTable
           :orders="ordersStore.orders"
           :updating-ids="ordersStore.updatingIds"
-          @toggle-status="ordersStore.toggleStatus"
+          @status-change="changeStatus"
+          @edit="openEdit"
+          @delete="confirmDelete"
         />
 
         <nav class="pagination" aria-label="Orders pagination">
@@ -59,5 +89,17 @@ const goToPage = (page: number): void => {
         </nav>
       </div>
     </div>
+
+    <OrderEditDialog
+      v-if="editingOrder"
+      :key="editingOrder.id"
+      :order="editingOrder"
+      :is-saving="ordersStore.updatingIds.includes(editingOrder.id)"
+      :error-message="ordersStore.errorMessage"
+      @close="closeEdit"
+      @save="saveEdit"
+    />
+
+    <AiAssistant />
   </section>
 </template>

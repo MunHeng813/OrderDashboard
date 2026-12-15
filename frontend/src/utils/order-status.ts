@@ -6,8 +6,12 @@ export const STATUS_LABELS: Record<OrderStatus, string> = {
   COMPLETED: 'Completed',
 };
 
-export const getNextStatus = (status: OrderStatus): OrderStatus | null => {
-  if (status === 'PENDING') return 'IN_PROGRESS';
-  if (status === 'IN_PROGRESS') return 'PENDING';
-  return null;
+// Mirrors backend/src/modules/orders/orders.transitions.ts. Keep both in sync.
+const ALLOWED_TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = {
+  PENDING: ['IN_PROGRESS'],
+  IN_PROGRESS: ['PENDING', 'COMPLETED'],
+  COMPLETED: [],
 };
+
+export const getAllowedTransitions = (status: OrderStatus): readonly OrderStatus[] =>
+  ALLOWED_TRANSITIONS[status];

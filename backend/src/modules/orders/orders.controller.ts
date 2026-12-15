@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import {
   listOrdersQuerySchema,
   type CreateOrderInput,
-  type UpdateOrderStatusInput,
+  type UpdateOrderInput,
 } from './orders.schema.js';
 import { ordersService } from './orders.service.js';
 
@@ -18,10 +18,15 @@ export const ordersController = {
     res.status(201).json(order);
   },
 
-  updateStatus: async (req: Request, res: Response): Promise<void> => {
+  update: async (req: Request, res: Response): Promise<void> => {
     const { id } = req.params as { id: string };
-    const { status } = req.body as UpdateOrderStatusInput;
-    const order = await ordersService.updateStatus(id, status);
+    const order = await ordersService.update(id, req.body as UpdateOrderInput);
     res.json(order);
+  },
+
+  remove: async (req: Request, res: Response): Promise<void> => {
+    const { id } = req.params as { id: string };
+    await ordersService.remove(id);
+    res.status(204).end();
   },
 };

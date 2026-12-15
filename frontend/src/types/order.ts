@@ -27,3 +27,10 @@ export interface CreateOrderPayload {
   quantity: number;
   dueDate: string;
 }
+
+export interface UpdateOrderPayload {
+  productName?: string;
+  quantity?: number;
+  dueDate?: string;
+  status?: OrderStatus;
+}
