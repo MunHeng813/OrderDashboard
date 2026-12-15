@@ -6,9 +6,9 @@ import type { CreateOrderInput, OrderStatus, UpdateOrderInput } from './orders.s
 export type ProductionOrder = typeof productionOrders.$inferSelect;
 
 export interface OrderSearchFilters {
-  status?: OrderStatus;
-  productName?: string;
-  dueBefore?: string;
+  status?: OrderStatus | undefined;
+  productName?: string | undefined;
+  dueBefore?: string | undefined;
   limit: number;
 }
 

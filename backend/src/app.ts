@@ -11,6 +11,7 @@ import { aiRouter } from './modules/ai/ai.routes.js';
 
 export const createApp = () => {
   const app = express();
+  app.set('trust proxy', 1);
 
   app.use(helmet());
   app.use(cors({ origin: env.CORS_ORIGIN }));

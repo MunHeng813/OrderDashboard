@@ -16,9 +16,10 @@ export interface AuthSession {
 }
 
 const issueSession = (user: AuthUser): AuthSession => {
-  const token = jwt.sign({ sub: user.id, email: user.email }, env.JWT_SECRET, {
-    expiresIn: env.JWT_EXPIRES_IN as SignOptions['expiresIn'],
-  });
+  const options: SignOptions = {
+    expiresIn: env.JWT_EXPIRES_IN as NonNullable<SignOptions['expiresIn']>,
+  };
+  const token = jwt.sign({ sub: user.id, email: user.email }, env.JWT_SECRET, options);
   return { token, user };
 };
 
